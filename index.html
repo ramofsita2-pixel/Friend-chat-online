@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Friend Online Chat</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <style>
+    body{
+      font-family:Arial;
+      background:#f2f2f2;
+      display:flex;
+      justify-content:center;
+      align-items:center;
+      height:100vh;
+      margin:0;
+    }
+    .chat{
+      width:100%;
+      max-width:400px;
+      background:white;
+      border-radius:10px;
+      padding:10px;
+      height:90vh;
+      display:flex;
+      flex-direction:column;
+      box-shadow:0 0 10px rgba(0,0,0,0.2);
+    }
+    .messages{
+      flex:1;
+      overflow-y:auto;
+      margin:10px 0;
+    }
+    .msg{
+      padding:8px;
+      margin:5px 0;
+      border-radius:8px;
+      max-width:80%;
+      font-size:14px;
+      word-wrap: break-word;
+    }
+    .me{
+      background:#4a90e2;
+      color:white;
+      margin-left:auto;
+    }
+    .other{
+      background:#e5e5e5;
+      color:black;
+    }
+    input,button{
+      padding:10px;
+      border-radius:5px;
+      border:1px solid #ccc;
+      font-size:14px;
+    }
+    button{
+      background:#4a90e2;
+      color:white;
+      border:none;
+      cursor:pointer;
+    }
+  </style>
+</head>
+<body>
+
+<div class="chat">
+  <h3 style="text-align:center;">💬 Friend Online Chat</h3>
+
+  <input id="name" placeholder="Your name">
+
+  <div class="messages" id="messages"></div>
+
+  <div style="display:flex;gap:5px;">
+    <input id="msg" placeholder="Type message..." style="flex:1;">
+    <button onclick="send()">Send</button>
+  </div>
+</div>
+
+<!-- Firebase Scripts -->
+<script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+<script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-database.js"></script>
+
+<script>
+  // ✅ Firebase Config
+  var firebaseConfig = {
+    apiKey: "AIzaSyArTFWOHr8xc9gyU_SWsC0v39t69mDaLNg",
+    authDomain: "friend-chat-app-53a65.firebaseapp.com",
+    databaseURL: "https://friend-chat-app-53a65-default-rtdb.firebaseio.com",
+    projectId: "friend-chat-app-53a65",
+    storageBucket: "friend-chat-app-53a65.appspot.com",
+    messagingSenderId: "548004065546",
+    appId: "1:548004065546:web:2e3f2151796a3f6a56caf3"
+  };
+
+  // ✅ Initialize Firebase
+  firebase.initializeApp(firebaseConfig);
+  var db = firebase.database();
+
+  const messagesDiv = document.getElementById("messages");
+
+  // Function to send a message
+  function send(){
+    const name = document.getElementById("name").value || "User";
+    const msg = document.getElementById("msg").value;
+    if(msg.trim() === "") return;
+
+    db.ref("chats").push({
+      name: name,
+      text: msg
+    });
+
+    document.getElementById("msg").value = "";
+  }
+
+  // Listen for new messages
+  db.ref("chats").on("child_added", function(snapshot){
+    const data = snapshot.val();
+    const div = document.createElement("div");
+    const myName = document.getElementById("name").value;
+    div.className = "msg " + (data.name === myName ? "me" : "other");
+    div.innerHTML = `<b>${data.name}:</b> ${data.text}`;
+    messagesDiv.appendChild(div);
+    messagesDiv.scrollTop = messagesDiv.scrollHeight;
+  });
+</script>
+
+</body>
+</html>
